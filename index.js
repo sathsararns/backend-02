@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import studentRouter from './routers/studentRouter.js';
+
 
 
 import dns from "node:dns";
@@ -17,7 +17,7 @@ mongoose.connect(mongodbURI).then(() => {
 
 const app = express();
 app.use(express.json());
-app.use("/students", studentRouter);
+
 
 
 app.listen(3000, ()=> {
