@@ -25,3 +25,4 @@ export async function createUser(req,res) {
         res.json({message: error.message})
     }
 }
+
