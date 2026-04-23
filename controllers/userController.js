@@ -1,4 +1,6 @@
 import User from "../models/user.js";
+import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken"
 
 export async function createUser(req,res) {
     try {
@@ -9,12 +11,13 @@ export async function createUser(req,res) {
             res.json({ message : "User already exists"})
             return
         }
+        const passwordHash = await bcrypt.hash(req.body.password, 10)
 
         const newUser =new User({
             email : req.body.email,
             firstName : req.body.firstName,
             lastName : req.body.lastName,
-            password : req.body.password
+            password : passwordHash
             
         })
 
@@ -26,3 +29,43 @@ export async function createUser(req,res) {
     }
 }
 
+export async function loginUser(req, res) { 
+    try {
+        const email = req.body.email
+        const password = req.body.password
+
+        if(email == null || password == null){
+            res.status(400).json({message: "Email and password are required"})
+            return
+        }
+        
+        const user = await User.findOne({email: email})
+
+        if(user == null){
+            res.status(404).json({message: "User not found"})
+            return
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, user.password)
+
+        if(isPasswordValid){
+            
+            const token = jwt.sign({
+                email: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                isAdmin: user.isAdmin,
+                isBlocked: user.isBlocked,
+                isEmailVerified: user.isEmailVerified,
+                image: user.image
+            }, "secretkey1234")
+
+            res.json({message: "Login successful", token: token})
+        }else{
+            res.status(401).json({message: "Invalid password"})
+        }
+
+    } catch (error) {
+        res.json({message: error.message})
+    }
+}
