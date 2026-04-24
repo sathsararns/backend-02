@@ -1,7 +1,8 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import userRouter from './routers/userRouter.js';
-
+import jwt from "jsonwebtoken"
+import authenticate from "./middlewares/authenticate.js"
 
 
 import dns from "node:dns";
@@ -17,7 +18,12 @@ mongoose.connect(mongodbURI).then(() => {
 )
 
 const app = express();
+
+
 app.use(express.json());
+
+app.use(authenticate);
+
 app.use("/users", userRouter)
 
 
