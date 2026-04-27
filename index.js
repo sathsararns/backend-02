@@ -3,14 +3,17 @@ import mongoose from 'mongoose';
 import userRouter from './routers/userRouter.js';
 import jwt from "jsonwebtoken"
 import authenticate from "./middlewares/authenticate.js"
+import productRouter from "./routers/productRouter.js"
+import dotenv from "dotenv"
 
+dotenv.config()
 
 import dns from "node:dns";
 
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 
-const mongodbURI = "mongodb+srv://admin:1234@cluster0.cvglgh1.mongodb.net/?appName=Cluster0"
+const mongodbURI = process.env.MONGO_URI 
 
 mongoose.connect(mongodbURI).then(() => {
   console.log('Connected to MongoDB')
@@ -25,6 +28,7 @@ app.use(express.json());
 app.use(authenticate);
 
 app.use("/users", userRouter)
+app.use("/products", productRouter)
 
 
 
